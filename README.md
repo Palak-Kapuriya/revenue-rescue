@@ -63,6 +63,20 @@ To deploy it on Vercel:
 3. Add the env vars `LIGHTNING_API_KEY` and `LIGHTNING_API_SECRET`. Optionally add `CONFLUENT_ENV_ID`, `CONFLUENT_CLUSTER_ID` and `LIGHTNING_URL` for a different environment.
 4. Deploy. Without credentials, the page falls back to sample decisions and says so.
 
+## Ask an AI assistant about the agent (Real-Time Context Engine / MCP)
+
+The same Lightning Tables are also exposed through Confluent's Real-Time Context Engine as an MCP server. So the owner can connect Claude, or any other MCP client, and ask in plain English, for example "what did the recovery agent do in the last 10 minutes?" or "which comparison shoppers got a discount?". The answer comes straight from `recovery_actions_v3` and `owner_briefings`.
+
+```bash
+npx @modelcontextprotocol/inspector --cli --transport http \
+  "https://mcp.<region>.aws.confluent.cloud/mcp/v1/context-engine/organizations/<org-id>/environments/<env-id>/kafka-clusters/<cluster-id>" \
+  --header "Authorization: Basic ${TOKEN}" \
+  --method tools/call --tool-name getData \
+  --tool-arg topicName=recovery_actions_v3 --tool-arg keyField=customer_id --tool-arg keyValue=4935
+```
+
+To get the exact URL for your cluster, open Cluster > Lightning Tables > Preview > MCP.
+
 ## Connecting a real store (Shopify)
 
 The demo runs on Confluent's sample `clicks` and `orders` streams. Pointing it at a real Shopify store means replacing those two streams and sending the decisions somewhere useful.
