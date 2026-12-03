@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revenue Rescue · Owner view</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a0f1f;--panel:#24152b;--panel2:#2d1b35;--line:#3b2944;--ink:#fff;--mute:#c9bcd3;--rose:#ff8fa3;--dusk:#8f7aa8;--ok:#9be3c6;--warn:#ffd28f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}
+header h1{font:500 22px/1.2 "Inter Tight",sans-serif;margin:0}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(155,227,198,.6);animation:p 2s infinite}
+.live.demo i{background:var(--warn);animation:none}
+@keyframes p{70%{box-shadow:0 0 0 9px rgba(155,227,198,0)}}
+main{padding:20px max(4vw,16px);max-width:1400px;margin:auto;display:grid;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border-radius:12px;padding:14px}
+.kpi b{display:block;font:500 clamp(22px,2.6vw,32px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:13px}
+.brief{background:linear-gradient(120deg,#3a1a2b,#24152b);border:1px solid #5a2a40;border-radius:14px;padding:18px 20px}
+.brief small{color:var(--rose);font-weight:600;font-size:12.5px}
+.brief h2{font:500 24px/1.25 "Inter Tight",sans-serif;margin:6px 0}
+.brief p{margin:6px 0;color:var(--mute)}.brief .rec{color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.card h3{margin:0 0 10px;font:500 17px "Inter Tight",sans-serif}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+select,input{font:15px Inter,sans-serif;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 10px}
+.feed{max-height:620px;overflow:auto}
+.item{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.item .t{color:var(--mute);font-size:13px}
+.item .who{font-size:13px;color:var(--mute)}.item .msg{margin:4px 0}.item .why{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font:700 12px Inter,sans-serif;padding:3px 9px;border-radius:999px;background:var(--rose);color:#1a0f1f;white-space:nowrap}
+.chip.SMS{background:var(--dusk);color:#fff}.chip.RET{background:#5b7bb5;color:#fff}.chip.NO{background:#4b3a55;color:#fff}
+.tier{font:700 11px Inter;padding:2px 7px;border-radius:6px;background:#4b3a55}.tier.HOT{background:#ff8fa3;color:#1a0f1f}.tier.WARM{background:#ffd28f;color:#1a0f1f}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.bar div{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}.bar div i{display:block;height:100%;background:var(--rose)}
+svg{width:100%;height:150px;display:block}
+.note{font-size:12.5px;color:var(--mute)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header>
+  <h1>Revenue Rescue · what your AI agent is doing right now</h1>
+  <span class="live" id="live"><i></i><span id="liveTxt">Connecting…</span></span>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="brief" id="brief"><small>AI BRIEFING</small><h2>Waiting for the first briefing…</h2></section>
+  <section class="cols">
+    <div class="card">
+      <h3>Agent actions, newest first</h3>
+      <div class="filters">
+        <select id="fAction" aria-label="Filter by action"><option value="">All actions</option><option>EMAIL OFFER</option><option>SMS NUDGE</option><option>RETARGET AD</option><option>NO ACTION</option></select>
+        <select id="fTier" aria-label="Filter by tier"><option value="">All tiers</option><option>HOT</option><option>WARM</option><option>COOL</option></select>
+        <input id="fSearch" placeholder="Search shopper or text" aria-label="Search">
+      </div>
+      <div class="feed" id="feed"></div>
+    </div>
+    <div style="display:grid;gap:18px">
+      <div class="card"><h3>Live revenue vs ML forecast</h3><svg id="rev" viewBox="0 0 400 150" preserveAspectRatio="none"></svg><p class="note" id="revNote"></p></div>
+      <div class="card"><h3>How the agent is responding</h3><div id="mix"></div></div>
+      <div class="card"><h3>Shopper behaviour</h3><div id="styles"></div></div>
+    </div>
+  </section>
+  <p class="note">Data: Confluent Lightning Tables (recovery_actions_v3, owner_briefings, revenue_health), refreshed every 10 seconds. Decisions by a Confluent Streaming Agent on Claude Sonnet 4.6.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>'$'+Number(v||0).toLocaleString('en-AU',{maximumFractionDigits:0});
+let A=[],B=[],R=[],demo=false;
+const DEMO=[["17:00",4680,1,"HOT","COMPARISON_SHOPPER",529,"EMAIL OFFER","PERCENT OFF",10,"HIGH",54,53.76,53757.68,53998.05,"You left something great behind — here's 10% off to make it yours today!","Revenue is slightly below forecast, so a moderate offer is justified for a top-intent shopper."],["17:00",4018,2,"HOT","BROWSER",500,"EMAIL OFFER","PERCENT OFF",8,"MEDIUM",22,53.76,53757.68,53998.05,"You left something great behind — here's 8% off to make it yours today!","Slightly below forecast, so a modest discount."],["17:00",4540,3,"HOT","BROWSER",475,"SMS NUDGE","PERCENT OFF",3,"LOW",8,53.76,53757.68,53998.05,"Hey! You left something behind — come back and enjoy 3% off your order today!","Small nudge within the cap."],["16:59",4934,1,"HOT","COMPARISON_SHOPPER",577,"EMAIL OFFER","PERCENT OFF",10,"HIGH",68,55.49,55486.77,53813.68,"You left something great behind — here's 10% off to make it yours today!","Strongest purchase likelihood this minute."],["16:59",4309,2,"HOT","BROWSER",512,"SMS NUDGE","PERCENT OFF",7,"MEDIUM",22,55.49,55486.77,53813.68,"Your picks are waiting! Grab them now with 7% off — just for you, today only.","Revenue is above forecast ($55,486 vs $53,813), so margin protection."]].map(r=>({window_end:'2026-12-03 '+r[0]+':00',customer_id:r[1],intent_rank:r[2],intent_tier:r[3],browse_style:r[4],total_view_sec:r[5],action:r[6],incentive:r[7],discount_pct:r[8],priority:r[9],expected_conversion_pct:r[10],live_aov:r[11],live_revenue_20s:r[12],forecast_revenue_20s:r[13],message:r[14],reasoning:r[15]}));
+async function get(q){const r=await fetch('/api/query?q='+q,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return (await r.json()).rows}
+async function load(){
+  try{[A,B,R]=await Promise.all([get('actions'),get('briefings').catch(()=>[]),get('revenue').catch(()=>[])]);demo=false}
+  catch(e){A=DEMO;B=[];R=[];demo=true}
+  $('live').classList.toggle('demo',demo);
+  $('liveTxt').textContent=demo?'Demo data (connect Lightning to go live)':'Live · updated '+new Date().toLocaleTimeString('en-AU');
+  render();
+}
+const exp=o=>Number(o.live_aov||0)*Number(o.expected_conversion_pct||0)/100*(1-Number(o.discount_pct||0)/100);
+function render(){
+  const sent=A.filter(o=>o.action!=='NO ACTION'), mins=new Set(A.map(o=>o.window_end)).size||1;
+  const risk=A.reduce((s,o)=>s+Number(o.live_aov||0),0), rec=A.reduce((s,o)=>s+exp(o),0);
+  const pct=sent.filter(o=>Number(o.discount_pct)>0), avgD=pct.length?pct.reduce((s,o)=>s+Number(o.discount_pct),0)/pct.length:0;
+  $('kpis').innerHTML=[[A.length,'high-intent shoppers caught ('+mins+' min)'],[sent.length,'win-back actions sent'],[usd(risk),'revenue at risk'],[usd(rec),'expected recovered'],[avgD.toFixed(1)+'%','avg discount when one is given']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+  const b=B[0];
+  if(b)$('brief').innerHTML=`<small>AI BRIEFING · 2 MIN ENDING ${esc(String(b.window_end).slice(11,16))}</small><h2>${esc(b.headline)}</h2><p>${esc(b.summary)}</p><p class="rec"><b>Recommendation:</b> ${esc(b.recommendation)}</p>`;
+  else if(demo)$('brief').innerHTML='<small>AI BRIEFING</small><h2>Briefings appear here every 2 minutes once connected</h2><p>The owner briefing agent summarises what the recovery agent did and recommends one action.</p>';
+  const fa=$('fAction').value,ft=$('fTier').value,fs=$('fSearch').value.toLowerCase();
+  const rows=A.filter(o=>(!fa||o.action===fa)&&(!ft||o.intent_tier===ft)&&(!fs||JSON.stringify(o).toLowerCase().includes(fs)));
+  $('feed').innerHTML=rows.map(o=>{const c=String(o.action||'').startsWith('SMS')?'SMS':String(o.action||'').startsWith('RET')?'RET':String(o.action||'').startsWith('NO')?'NO':'';
+    return `<div class="item"><span class="t">${esc(String(o.window_end).slice(11,16))}</span><div><div class="who"><span class="tier ${esc(o.intent_tier)}">${esc(o.intent_tier)}</span> Shopper #${esc(o.customer_id)} · ${esc(String(o.browse_style||'').replace('_',' ').toLowerCase())} · ${esc(o.total_view_sec)} s on site</div><div class="msg">“${esc(o.message)}”</div><div class="why">${esc(o.reasoning)}</div></div><div style="text-align:right"><span class="chip ${c}">${esc(o.action)}</span><div class="note">${Number(o.discount_pct)?esc(o.discount_pct)+'% off':esc(o.incentive||'')}${o.send_within_min?' · within '+esc(o.send_within_min)+' min':''}</div></div></div>`}).join('')||'<p class="note">No actions match.</p>';
+  const cnt=(k)=>{const m={};A.forEach(o=>{const v=o[k]||'n/a';m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const bars=(e)=>e.map(([k,v])=>`<div class="bar"><span>${esc(String(k).replace('_',' ').toLowerCase())}</span><div><i style="width:${(v/A.length*100).toFixed(0)}%"></i></div><span>${v}</span></div>`).join('');
+  $('mix').innerHTML=bars(cnt('action'));$('styles').innerHTML=bars(cnt('browse_style'));
+  const s=[...R].reverse();
+  if(s.length>1){const vals=s.flatMap(o=>[Number(o.revenue),Number(o.expected_revenue)||Number(o.revenue)]),lo=Math.min(...vals),hi=Math.max(...vals),X=i=>i/(s.length-1)*400,Y=v=>140-(v-lo)/((hi-lo)||1)*130;
+    const line=k=>s.map((o,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(Number(o[k])||Number(o.revenue)).toFixed(1)}`).join('');
+    $('rev').innerHTML=`<path d="${line('expected_revenue')}" fill="none" stroke="#8f7aa8" stroke-width="2" stroke-dasharray="5 4"/><path d="${line('revenue')}" fill="none" stroke="#ff8fa3" stroke-width="2.5"/>`;
+    const last=s[s.length-1];$('revNote').textContent=`Pink: revenue per 20 s (latest ${usd(last.revenue)}). Dashed: ML forecast. Status: ${last.revenue_status}.`}
+  else{$('rev').innerHTML='';$('revNote').textContent=demo?'Revenue chart appears when connected.':'Waiting for revenue data…'}
+}
+['fAction','fTier'].forEach(id=>$(id).addEventListener('change',render));$('fSearch').addEventListener('input',render);
+load();setInterval(load,10000);
+}
+</script>
+</body></html>
