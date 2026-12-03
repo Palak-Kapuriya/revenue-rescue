@@ -18,19 +18,35 @@ I'm a software engineer working on several ecommerce sites. Plenty of shoppers s
 
 ## Files
 
-- `sql/02_revenue_health.sql`: revenue + anomaly detection
-- `sql/03_model_and_agent.sql`: the Confluent hosted Claude model
-- `sql/07_v3_more_shoppers_and_profiles.sql`: finds the shoppers
-- `sql/08_v3_agent_and_actions.sql`: the agent and its decisions
-- `sql/09_owner_briefings.sql`: the owner briefing agent
+- `sql/01_revenue_health.sql`: revenue every 20s + anomaly detection
+- `sql/02_model.sql`: the Confluent hosted Claude model
+- `sql/03_shoppers.sql`: finds the 15 high intent shoppers each minute
+- `sql/04_agent_and_actions.sql`: the agent and its decisions
+- `sql/05_owner_briefings.sql`: the owner briefing agent
+- `deploy.sh`: runs all of the above in order with the Confluent CLI
 - `owner-app/`: a small live dashboard for the store owner (reads Lightning Tables)
 - `demo/index.html`: replay of real decisions from a test run
+- `sql/earlier_versions/`: first versions, kept for reference
 
-The other SQL files are earlier versions I kept for reference.
+## Deploying
 
-## Running it
+You need a Confluent Cloud environment with a Kafka cluster and a Flink compute pool in the same AWS region. Data comes from the built-in `examples.marketplace` streams, so no connectors are needed.
 
-Create a Confluent Cloud cluster and a Flink compute pool in the same AWS region, then run the files above in a SQL workspace. Data comes from the built-in `examples.marketplace` streams, so nothing else is needed. Turn on Lightning Tables for `recovery_actions_v3` and `owner_briefings`.
+```bash
+confluent login
+./deploy.sh <environment-id> <kafka-cluster-id> <flink-compute-pool-id>
+```
+
+Or paste the five files into a Flink SQL workspace in order, one statement at a time. The INSERT and CREATE TABLE AS statements keep running as streaming jobs.
+
+Then turn on Lightning Tables for `recovery_actions_v3` and `owner_briefings` (Cluster > Lightning Tables) and check:
+
+```sql
+SELECT * FROM recovery_actions_v3;
+SELECT * FROM owner_briefings;
+```
+
+First results show up after a couple of minutes. The revenue forecast needs about 10 windows of history before it starts flagging anything.
 
 ## Results
 

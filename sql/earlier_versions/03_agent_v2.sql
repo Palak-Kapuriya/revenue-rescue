@@ -1,14 +1,3 @@
--- Claude Sonnet 4.6 hosted by Confluent (no API keys), and the streaming agent.
-CREATE MODEL IF NOT EXISTS `rescue_llm`
-INPUT (prompt STRING)
-OUTPUT (response STRING)
-WITH (
-  'provider' = 'confluent',
-  'task' = 'text_generation',
-  'confluent.model' = 'anthropic.claude-sonnet-4-6',
-  'confluent.params.max_tokens' = '2000'
-);
-
 CREATE AGENT `revenue_rescue_agent_v2`
 USING MODEL `rescue_llm`
 USING PROMPT 'You are the real-time revenue recovery agent for an online retailer. Every minute Flink sends you one high-intent shopper who browsed but did not buy, plus LIVE store context: the current average order value, the current revenue, the ML forecast of expected revenue, and the ML revenue status (NORMAL, REVENUE DROP or REVENUE SPIKE).
