@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revenue Rescue Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24152b;--line:#3b2944;--ink:#fff;--mute:#c9bcd3;--rose:#ff8fa3;--dusk:#8f7aa8;--ok:#9be3c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px);max-width:1340px;margin:auto}
+h1{font:300 clamp(32px,4.6vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 12px;text-wrap:balance;max-width:22ch}
+h2{font:500 22px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 14px}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.kpi{border-top:1px solid var(--line);padding-top:10px}
+.kpi b{display:block;font:500 clamp(26px,3.4vw,40px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+.fig{position:relative;background:var(--panel);border-radius:14px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.node rect{fill:#2d1b35;stroke:var(--line);stroke-width:1.5;transition:stroke .25s,fill .25s}
+.node.flink rect{fill:#2a1f3a}.node.agent rect{fill:#3a1a2b;stroke:var(--rose)}
+.node.hot rect{stroke:var(--rose);fill:#4a2036}
+.node text{fill:#fff;font:600 14px Inter,sans-serif}.node .sub{fill:var(--mute);font:400 11.5px Inter,sans-serif}
+.node .tag{fill:var(--dusk);font:600 10.5px Inter,sans-serif}
+.edge{fill:none;stroke:var(--line);stroke-width:2}.edge.hot{stroke:var(--rose);stroke-width:3}
+.dot{fill:var(--dusk)}.dot.r{fill:var(--rose)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:#2d1b35;color:#fff;cursor:pointer}
+button.primary{background:var(--rose);color:#1a0f1f;border-color:var(--rose)}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.note{color:var(--mute);font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--panel);border-radius:14px;padding:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:14px;margin-bottom:12px}
+.row b{color:#fff;font-weight:600}
+.chip{display:inline-block;font:700 13px Inter,sans-serif;padding:5px 10px;border-radius:999px;background:var(--rose);color:#1a0f1f}
+.chip.SMS{background:var(--dusk);color:#fff}.chip.NO{background:#4b3a55;color:#fff}
+.big{font:300 clamp(22px,2.6vw,30px)/1.25 "Inter Tight",sans-serif;margin:14px 0}
+.why{color:var(--mute);border-left:2px solid var(--line);padding-left:12px;margin:0}
+.ctx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.ctx div{background:#2d1b35;border-radius:10px;padding:10px}.ctx small{color:var(--mute);display:block;font-size:12.5px}.ctx b{white-space:nowrap}
+.feed{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
+.feed li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.feed li.on{background:#2d1b35}.feed .t{color:var(--mute)}.feed .d{text-align:right;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+code{font-size:13.5px;color:var(--rose);overflow-wrap:anywhere}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.ctx{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.node rect,.edge{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<section class="band">
+  <h1>Revenue Rescue: a streaming agent wins back high-intent shoppers within a minute</h1>
+  <p class="lede">Most online shoppers leave without buying, and retailers find out in tomorrow's report. On Confluent, Flink spots the shoppers who browsed hardest but did not buy, ML watches live revenue against its forecast, and a Claude streaming agent picks a margin-safe win-back action, served to marketing apps through Lightning Tables.</p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="fig"><svg id="flow" viewBox="0 0 1200 460" role="img" aria-label="Streaming pipeline from clicks and orders through Flink jobs and the agent to Lightning Tables"></svg></div>
+  <div class="controls">
+    <button class="primary" id="play">Pause replay</button>
+    <button id="step">Next decision</button>
+    <button id="speed">Speed: 1x</button>
+    <span class="note">Replay of real decisions captured from the running pipeline in Confluent Cloud, 16:51 to 17:00 AEDT on 3 December 2026. The live jobs keep running.</span>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="grid2">
+    <div class="card" id="card" aria-live="polite"></div>
+    <div class="card"><h2>Decision feed</h2><ul class="feed" id="feed"></ul></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="card">
+    <h2>What runs on Confluent</h2>
+    <table class="stack"><thead><tr><th>Stage</th><th>Confluent feature</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Find abandoners</td><td><code>TUMBLE</code> 1 min, <code>LEFT</code> window join, window Top-N</td><td>Per minute, joins every shopper's clicks to their orders, keeps non-buyers, ranks the top 3 by time on site.</td></tr>
+      <tr><td>Watch revenue</td><td><code>TUMBLE</code> 20 s + <code>ML_DETECT_ANOMALIES</code></td><td>Revenue every 20 seconds against an ARIMA forecast, flagging REVENUE DROP or SPIKE.</td></tr>
+      <tr><td>Add live context</td><td>Streaming join on window end</td><td>Each shopper carries the store's live revenue, forecast and average order value into the agent.</td></tr>
+      <tr><td>Decide</td><td><code>CREATE AGENT</code> + <code>AI_RUN_AGENT</code> on Claude Sonnet 4.6, hosted by Confluent</td><td>Action, discount within rank caps, priority, message, expected conversion and reasoning that cites the context.</td></tr>
+      <tr><td>Measure</td><td><code>TUMBLE</code> 1 min over agent output</td><td><code>rescue_kpis</code>: revenue at risk and expected recovered revenue, computed in Flink rather than by the model.</td></tr>
+      <tr><td>Serve</td><td>Lightning Tables</td><td>Millisecond SQL over <code>recovery_actions</code> and <code>revenue_health</code> for email, SMS and ad systems.</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:14px">Margin policy given to the agent: rank 1 up to 15% off, rank 2 up to 10%, rank 3 up to 5%. During a revenue drop it may add up to 5 points; during a spike it protects margin. Expected recovered revenue = live average order value × expected conversion × (1 − discount).</p>
+  </div>
+</section>
+
+<script>
+{
+const D=[
+["16:51",3802,1,474,55.14,55143.6,null,"EMAIL OFFER",10,"HIGH",54,"You left something great behind — here's 10% off to make it yours today!","Rank 1 intent with 474 seconds across 6 pages signals strong purchase intent…"],
+["16:51",3702,2,430,55.14,55143.6,null,"EMAIL OFFER",7,"MEDIUM",22,"You left something great behind — here's 7% off to make it yours today!","Revenue status is NORMAL with no forecast available for comparison, so a moderate offer…"],
+["16:51",4733,3,429,55.14,55143.6,null,"NO ACTION",0,"LOW",4,"Hey! Your picks are still waiting — come back anytime and we'll make it easy to checkout.","Revenue status is NORMAL and the ML forecast is still training…"],
+["16:52",3277,1,517,55.97,55970.56,null,"EMAIL OFFER",10,"HIGH",54,"You left something great behind — here's 10% off to make it yours today!","Rank 1 intent with 517 seconds across 6 page views signals very high purchase intent…"],
+["16:52",4112,2,517,55.97,55970.56,null,"EMAIL OFFER",7,"MEDIUM",22,"You left something great behind — here's 7% off to make it yours today!","Revenue status is NORMAL with no forecast available to compare against…"],
+["16:52",4559,3,491,55.97,55970.56,null,"NO ACTION",0,"LOW",4,"Hey! Your picks are still waiting — come back and complete your order anytime!","Revenue status is NORMAL and the ML forecast is still training…"],
+["16:53",4495,1,573,56.38,56380.13,null,"EMAIL OFFER",10,"HIGH",54,"You left something great behind — here's 10% off to make it yours today!","Rank 1 intent with 573 seconds across 6 page views signals very high purchase intent…"],
+["16:53",3907,2,564,56.38,56380.13,null,"EMAIL OFFER",7,"MEDIUM",22,"You left something great behind — here's 7% off to make it yours today!","Revenue status is NORMAL with the forecast still training…"],
+["16:53",4976,3,456,56.38,56380.13,null,"NO ACTION",0,"LOW",4,"Hey! Your picks are still waiting — come back and complete your order anytime you're ready","Intent rank 3 is the lowest tier with a discount cap of only 5%…"],
+["16:54",4592,1,546,54.32,54320.24,null,"EMAIL OFFER",10,"HIGH",52,"You left something great behind — here's 10% off to make it yours today!","Rank 1 intent with 8 page views and 546 seconds signals very high purchase intent…"],
+["16:54",3346,2,463,54.32,54320.24,null,"EMAIL OFFER",7,"MEDIUM",22,"You left something great behind — here's 7% off to make it yours today!","Revenue status is NORMAL with no forecast available for comparison…"],
+["16:54",4402,3,462,54.32,54320.24,null,"SMS NUDGE",3,"LOW",8,"Hey! You left something behind — come back and enjoy 3% off your order today!","Revenue status is NORMAL and the ML forecast is still training, so no…"],
+["16:55",4068,1,479,56.39,56394.68,54936.66,"EMAIL OFFER",8,"HIGH",54,"You left something great behind — here's 8% off to make it yours today!","Intent rank 1 signals very high purchase likelihood…"],
+["16:55",3625,3,471,56.39,56394.68,54936.66,"NO ACTION",0,"LOW",4,"Hey! Your picks are still waiting — come back and complete your order anytime!","Revenue is 2.6% above the ML forecast ($56,394 vs $54,936), so margin protection…"],
+["16:56",4141,1,500,53.78,53783.93,52387.4,"EMAIL OFFER",8,"HIGH",54,"Hey! Your picks are waiting — enjoy 8% off today only to complete your order!","Intent rank 1 signals very high purchase likelihood, warranting a…"],
+["16:56",4108,2,476,53.78,53783.93,52387.4,"SMS NUDGE",7,"MEDIUM",22,"Your picks are waiting! Grab them now with 7% off — just for you, today only.","Revenue is NORMAL and currently 2.7% above the ML forecast…"],
+["16:56",4107,3,460,53.78,53783.93,52387.4,"NO ACTION",0,"LOW",4,"Hey! Your picks are still waiting — come back and complete your order anytime!","Revenue is 2.7% above the ML forecast at NORMAL status, so margin protection…"],
+["16:57",4935,1,557,56.05,56052.67,54593.83,"EMAIL OFFER",8,"HIGH",54,"Hey! The items you loved are still waiting — here's 8% off to make them yours today.","Shopper is rank 1 with strong engagement (557s, 7 pages)…"],
+["16:57",4999,2,540,56.05,56052.67,54593.83,"SMS NUDGE",7,"MEDIUM",28,"Your picks are waiting! Grab them now with 7% off — just for you, today only.","Revenue is running above forecast ($56,052 vs $54,593), so margin…"],
+["16:57",4960,3,521,56.05,56052.67,54593.83,"NO ACTION",0,"LOW",4,"Hey! The items you explored are still waiting for you — come back anytime!","Revenue is running above forecast ($56,052.67 vs $54,593.83) in a NORMAL state…"],
+["16:58",3622,1,508,55.05,55052.3,55081.21,"EMAIL OFFER",10,"HIGH",54,"You left something great behind — here's 10% off to make it yours today!","Intent rank 1 signals the strongest purchase likelihood, warranting a…"],
+["16:58",3857,2,498,55.05,55052.3,55081.21,"EMAIL OFFER",8,"MEDIUM",22,"You left something great behind — here's 8% off to make it yours today!","Revenue is marginally below forecast ($55,052 vs $55,081) under NORMAL status…"],
+["16:58",4905,3,482,55.05,55052.3,55081.21,"NO ACTION",0,"LOW",4,"Hey! Your picks are still waiting — come back anytime and make them yours!","Revenue is nearly on track with the forecast (55052 vs 55081), so margin…"],
+["16:59",4934,1,577,55.49,55486.77,53813.68,"EMAIL OFFER",10,"HIGH",68,"You left something great behind — here's 10% off to make it yours today!","Intent rank 1 signals the strongest purchase likelihood, warranting…"],
+["16:59",4309,2,512,55.49,55486.77,53813.68,"SMS NUDGE",7,"MEDIUM",22,"Your picks are waiting! Grab them now with 7% off — just for you, today only.","Revenue is above forecast ($55,486 vs $53,813), so margin protection…"],
+["16:59",3396,3,432,55.49,55486.77,53813.68,"NO ACTION",0,"LOW",4,"Hey! Your picks are still waiting — come back and complete your order anytime!","Revenue is running above the ML forecast ($55,486 vs $53,813), so…"],
+["17:00",4680,1,529,53.76,53757.68,53998.05,"EMAIL OFFER",10,"HIGH",54,"You left something great behind — here's 10% off to make it yours today!","Revenue is slightly below forecast ($53,757 vs $53,998), so a moderate…"],
+["17:00",4018,2,500,53.76,53757.68,53998.05,"EMAIL OFFER",8,"MEDIUM",22,"You left something great behind — here's 8% off to make it yours today!","Revenue is slightly below forecast ($53,757 vs $53,998), so a modest…"],
+["17:00",4540,3,475,53.76,53757.68,53998.05,"SMS NUDGE",3,"LOW",8,"Hey! You left something behind — come back and enjoy 3% off your order today!","Revenue is slightly below forecast ($53,757 vs $53,998), so a small…"]
+].map(r=>({t:r[0],c:r[1],rk:r[2],sec:r[3],aov:r[4],rev:r[5],fc:r[6],a:r[7],d:r[8],p:r[9],cv:r[10],m:r[11],r:r[12]}));
+D.forEach(o=>o.exp=o.aov*o.cv/100*(1-o.d/100));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id), usd=v=>'$'+v.toLocaleString('en-AU',{maximumFractionDigits:0});
+const sent=D.filter(o=>o.a!=='NO ACTION'), mins=new Set(D.map(o=>o.t)).size;
+const risk=D.reduce((s,o)=>s+o.aov,0), rec=D.reduce((s,o)=>s+o.exp,0), avgD=sent.reduce((s,o)=>s+o.d,0)/sent.length;
+$('kpis').innerHTML=[[D.length,'shoppers caught in '+mins+' minutes'],[sent.length,'win-back actions sent'],[usd(rec),'expected recovered from '+usd(risk)+' at risk'],[avgD.toFixed(1)+'%','average discount, every one within its cap']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+
+const N={clicks:[20,70,160,58,'src','clicks','live Kafka stream'],orders:[20,330,160,58,'src','orders','live Kafka stream'],
+jobA:[240,52,200,94,'flink','Find abandoners','1-min windows · join · Top-3'],jobB:[240,312,200,94,'flink','Revenue ML','20 s windows · anomaly detection'],
+tA:[500,70,190,58,'topic','abandoned_high_intent','topic'],tB:[500,330,190,58,'topic','revenue_health','topic + Lightning'],
+agent:[750,176,200,112,'agent','Streaming Agent','Claude Sonnet 4.6 on Confluent'],
+tC:[1000,96,180,58,'topic','recovery_actions','topic'],lt:[1000,201,180,58,'flink','Lightning Tables','ms SQL for apps'],kpi:[1000,306,180,58,'flink','rescue_kpis','revenue recovered']};
+const E=[['clicks','jobA'],['orders','jobA'],['orders','jobB'],['jobA','tA'],['jobB','tB'],['tA','agent'],['tB','agent'],['agent','tC'],['tC','lt'],['tC','kpi']];
+const svg=$('flow'), NS='http://www.w3.org/2000/svg';
+const port=(k,side)=>{const n=N[k];return side?[n[0]+n[2],n[1]+n[3]/2]:[n[0],n[1]+n[3]/2]};
+let h='';
+E.forEach(([a,b],i)=>{const [x1,y1]=port(a,1),[x2,y2]=port(b,0),mx=(x1+x2)/2;h+=`<path class="edge" id="e${i}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`});
+for(const k in N){const [x,y,w,hh,kind,t,s]=N[k];const tag={src:'SOURCE',flink:'FLINK',topic:'KAFKA',agent:'AI AGENT'}[kind];
+h+=`<g class="node ${kind}" id="n-${k}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12"/><text class="tag" x="${x+14}" y="${y+20}">${tag}</text><text x="${x+14}" y="${y+40}">${esc(t)}</text>${hh>60?`<text class="sub" x="${x+14}" y="${y+60}">${esc(s)}</text>`:''}</g>`}
+h+='<g id="dots"></g>';svg.innerHTML=h;
+const paths=E.map((e,i)=>$('e'+i)), dots=$('dots');
+const flow=[];for(let i=0;i<26;i++)flow.push({e:i%E.length,u:Math.random(),v:.0018+Math.random()*.002});
+const fd=flow.map(()=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r',3.2);c.setAttribute('class','dot');dots.appendChild(c);return c});
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(){flow.forEach((f,i)=>{f.u+=f.v;if(f.u>1){f.u=0;f.e=Math.floor(Math.random()*E.length)}const p=paths[f.e],L=p.getTotalLength(),pt=p.getPointAtLength(f.u*L);fd[i].setAttribute('cx',pt.x);fd[i].setAttribute('cy',pt.y)});if(!rm)requestAnimationFrame(tick)}
+tick();
+const route=[[0,'clicks'],[0,'jobA'],[3,'tA'],[5,'agent'],[7,'tC'],[8,'lt'],[9,'kpi']];
+function light(){document.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'));route.forEach(([e,n],i)=>setTimeout(()=>{$('n-'+n).classList.add('hot');paths[e].classList.add('hot');if(n==='agent'){$('n-tB').classList.add('hot');paths[6].classList.add('hot')}},rm?0:i*170))}
+
+let i=0,playing=true,speed=1,timer=null;
+$('feed').innerHTML=D.map((o,k)=>`<li data-k="${k}"><span class="t">${esc(o.t)}</span><span>#${esc(o.c)} · rank ${esc(o.rk)} · ${esc(o.a)}</span><span class="d">${o.d?esc(o.d)+'% off':'no discount'}</span></li>`).join('');
+function show(k){i=k;const o=D[k];const cls=o.a.startsWith('SMS')?'SMS':o.a.startsWith('NO')?'NO':'';
+const gap=o.fc?((o.rev-o.fc)/o.fc*100):null;
+$('card').innerHTML=`<div class="row"><span>Minute ending <b>${esc(o.t)}</b></span><span>Shopper <b>#${esc(o.c)}</b></span><span>Intent rank <b>${esc(o.rk)} of 3</b></span><span><b>${esc(o.sec)} s</b> on site, no order</span></div>
+<span class="chip ${cls}">${esc(o.a)}${o.d?' · '+esc(o.d)+'% off':''}</span> <span class="note">Priority ${esc(o.p)} · expected conversion ${esc(o.cv)}%</span>
+<p class="big">“${esc(o.m)}”</p>
+<div class="ctx"><div><small>Live revenue, last 20 s</small><b>${usd(o.rev)}</b></div><div><small>ML forecast</small><b>${o.fc?usd(o.fc):'training'}</b>${gap!==null?`<small>${gap>=0?'+':''}${gap.toFixed(1)}% vs forecast</small>`:''}</div><div><small>Expected recovered</small><b>$${o.exp.toFixed(2)}</b><small>of $${o.aov.toFixed(2)} order value</small></div></div>
+<p class="why">${esc(o.r)}</p>`;
+document.querySelectorAll('#feed li').forEach(li=>li.classList.toggle('on',+li.dataset.k===k));
+const on=document.querySelector('#feed li.on');if(on){const f=$('feed');f.scrollTop=on.offsetTop-f.offsetTop-120}
+light()}
+function loop(){clearTimeout(timer);if(playing)timer=setTimeout(()=>{show((i+1)%D.length);loop()},3200/speed)}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause replay':'Play replay';loop()};
+$('step').onclick=()=>{show((i+1)%D.length);loop()};
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent='Speed: '+speed+'x';loop()};
+$('feed').onclick=e=>{const li=e.target.closest('li');if(li){show(+li.dataset.k);loop()}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('step').click();if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+show(0);loop();
+}
+</script>
+</body></html>
