@@ -43,6 +43,47 @@ flowchart LR
 
 Example from the live run (16:59): a rank 2 shopper with 512s on site, revenue at $55,486 vs a forecast of $53,813. The agent went with an SMS nudge at 7% because the store was already above forecast.
 
+## v3: more shoppers, smarter decisions, an owner briefing
+
+The first version only looked at the top 3 shoppers a minute. v3 (`sql/07`–`09`) scales that up and makes the agent smarter:
+
+- **15 shoppers a minute**, split into tiers: HOT (top 3), WARM (4–8), COOL (9–15). The discount caps follow the tier (15% / 8% / 3%), so most of the volume costs very little margin.
+- **A browse-style profile computed in Flink.** DEEP_READER means a long time per page on a few pages, so they're probably deciding on one product. COMPARISON_SHOPPER means lots of pages, so they're price sensitive. Everyone else is a BROWSER. The agent plays them differently: reassurance or free shipping for deep readers, a time-limited discount for comparison shoppers, a light reminder for browsers.
+- **More decision fields.** The agent now also picks the incentive type (percent off / free shipping / reminder only) and how many minutes to wait before contacting the shopper.
+- **A second agent, `owner_briefing_agent`.** Every 2 minutes Flink rolls up what the first agent did, and this agent writes a short briefing for the store owner: a headline, the key numbers and one recommendation.
+
+## Owner live view
+
+`owner-app/` is a small web app for the store owner. It shows every decision as it happens, the latest AI briefing, live revenue against the ML forecast, and the mix of actions and shopper types. It reads straight from Lightning Tables through a tiny serverless function (`owner-app/api/query.js`), so the API key never reaches the browser. The page refreshes every 10 seconds.
+
+To deploy it on Vercel:
+
+1. In Confluent Cloud, create an API key that can query Lightning Tables.
+2. Import this repo in Vercel and set the root directory to `owner-app`.
+3. Add the env vars `LIGHTNING_API_KEY` and `LIGHTNING_API_SECRET`. Optionally add `CONFLUENT_ENV_ID`, `CONFLUENT_CLUSTER_ID` and `LIGHTNING_URL` for a different environment.
+4. Deploy. Without credentials, the page falls back to sample decisions and says so.
+
+## Connecting a real store (Shopify)
+
+The demo runs on Confluent's sample `clicks` and `orders` streams. Pointing it at a real Shopify store means replacing those two streams and sending the decisions somewhere useful.
+
+**Data in**
+- **Browsing:** add a Shopify *custom web pixel* (Customer events) that subscribes to `page_viewed`, `product_viewed`, `product_added_to_cart` and `checkout_started`, and POSTs them to an HTTP/webhook source connector in Confluent. That becomes a `storefront_events` topic, the real version of `clicks`. Pages get counted the same way, and time on page comes from the gap between events.
+- **Orders:** subscribe to the Shopify webhooks `orders/create` and `checkouts/create` and send them to the same kind of source connector. That gives an `orders` topic, plus abandoned checkouts, which are an even stronger intent signal than browsing.
+- **Customers:** identify shoppers from the pixel's client id plus the customer id or email once they log in or start checkout. Only identified shoppers who have consented to marketing get an email or SMS; anonymous ones get a retargeting audience instead.
+- **Several sites:** add a `site` column to every event and partition by it. Each store gets its own revenue forecast and discount caps, and the same customer can be recognised across stores.
+
+**Actions out**
+- **Discount codes:** a small consumer of `recovery_actions_v3` (or an HTTP sink connector) calls the Shopify Admin GraphQL API (`discountCodeBasicCreate`) to create a single-use code for that customer, with an expiry that matches the urgency.
+- **Messages:** send email or SMS through the store's existing tool (Klaviyo, Shopify Email, Twilio) via an HTTP sink connector, using the agent's `message` and `send_within_min`.
+- **Retargeting:** COOL-tier shoppers go to an ad audience instead of a direct message.
+- **The owner view and other internal tools** read decisions from Lightning Tables, as `owner-app` does.
+
+**Guardrails before going live**
+- Honour Shopify's customer privacy and consent signals.
+- Cap contacts per customer per day.
+- Run an A/B holdout group so the recovered revenue is actually measured instead of estimated.
+
 ## Results from the live run
 
 29 decisions between 16:51 and 17:00 AEDT on 3 Dec:
@@ -63,6 +104,10 @@ Expected recovered = average order value × agent's estimated conversion × (1 �
 - `sql/04_recovery_actions_v2.sql` – context join + `AI_RUN_AGENT` + parsing the reply into columns
 - `sql/05_rescue_kpis.sql` – per-minute impact numbers
 - `sql/06_lightning_queries.sql` – example Lightning Table queries
+- `sql/07_v3_more_shoppers_and_profiles.sql` – 15 shoppers/min, tiers, browse style
+- `sql/08_v3_agent_and_actions.sql` – smarter agent + decisions
+- `sql/09_owner_briefings.sql` – 2-minute owner briefings from a second agent
+- `owner-app/` – live owner dashboard reading Lightning Tables
 - `demo/index.html` – animated pipeline view that replays the decisions captured from the live run
 
 ## Running it
