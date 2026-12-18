@@ -4,7 +4,7 @@ A real-time pipeline that spots online shoppers who browse a lot but leave witho
 
 Built on Confluent Cloud: Flink SQL for the stream processing, Flink's built-in ML for revenue forecasting, and two Claude streaming agents for the decisions and the owner summaries. I built it in a day at Confluent's Streamhouse AI Day (Dec 2026).
 
-**Demo:** open [`demo/index.html`](demo/index.html) in a browser. It replays real agent decisions captured from the live pipeline.
+**Live demo:** [revenue-rescue-demo.vercel.app](https://revenue-rescue-demo.vercel.app/). It replays real agent decisions captured from the live pipeline.
 
 ## The problem
 
@@ -77,7 +77,7 @@ Confluent Cloud (Kafka, Flink SQL, Streaming Agents, Lightning Tables), `ML_DETE
 | `sql/earlier_versions/` | Earlier versions (top 3 shoppers, simpler policy), kept for reference |
 | `deploy.sh` | Runs the five SQL files in order with the Confluent CLI |
 | `owner-app/` | Live owner dashboard that reads from Lightning Tables, with a serverless proxy that keeps API keys out of the browser |
-| `demo/index.html` | Replay of real decisions from a test run of the earlier (top 3) version |
+| `demo/index.html` | The [live demo](https://revenue-rescue-demo.vercel.app/): replay of real decisions from a test run of the earlier (top 3) version |
 
 ## Running it
 
