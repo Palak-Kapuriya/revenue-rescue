@@ -1,5 +1,5 @@
 // Serverless proxy to Confluent Lightning Tables (keeps the API key off the browser).
-// Env vars: LIGHTNING_API_KEY, LIGHTNING_API_SECRET, CONFLUENT_ENV_ID, CONFLUENT_CLUSTER_ID, LIGHTNING_URL (optional)
+// Env vars: LIGHTNING_API_KEY, LIGHTNING_API_SECRET, CONFLUENT_ENV_ID, CONFLUENT_CLUSTER_ID, LIGHTNING_URL (optional, defaults to ap-southeast-2)
 const QUERIES = {
   actions: "SELECT window_end, customer_id, intent_rank, intent_tier, browse_style, total_view_sec, clicks, revenue_status, live_aov, live_revenue_20s, forecast_revenue_20s, action, incentive, discount_pct, send_within_min, priority, message, expected_conversion_pct, reasoning FROM `recovery_actions_v3` ORDER BY window_end DESC LIMIT 150",
   briefings: "SELECT window_end, shoppers_caught, actions_sent, hot_shoppers, comparison_shoppers, deep_readers, free_shipping_offers, avg_discount_pct, revenue_at_risk, expected_recovered, revenue_status, headline, summary, recommendation FROM `owner_briefings` ORDER BY window_end DESC LIMIT 10",
@@ -10,8 +10,8 @@ module.exports = async (req, res) => {
   const name = (req.query && req.query.q) || "actions";
   const sql = QUERIES[name];
   if (!sql) return res.status(400).json({ error: "unknown query" });
-  const key = process.env.LIGHTNING_API_KEY, secret = process.env.LIGHTNING_API_SECRET;
-  if (!key || !secret) return res.status(503).json({ error: "Lightning credentials not configured" });
+  const { LIGHTNING_API_KEY: key, LIGHTNING_API_SECRET: secret, CONFLUENT_ENV_ID: envId, CONFLUENT_CLUSTER_ID: clusterId } = process.env;
+  if (!key || !secret || !envId || !clusterId) return res.status(503).json({ error: "Lightning not configured" });
   try {
     const r = await fetch(process.env.LIGHTNING_URL || "https://sql.ap-southeast-2.aws.confluent.cloud/query/v1", {
       method: "POST",
@@ -21,8 +21,8 @@ module.exports = async (req, res) => {
         Authorization: "Basic " + Buffer.from(key + ":" + secret).toString("base64")
       },
       body: JSON.stringify({
-        catalog_name: process.env.CONFLUENT_ENV_ID || "env-r1ryd7",
-        database_name: process.env.CONFLUENT_CLUSTER_ID || "lkc-12kmxr6",
+        catalog_name: envId,
+        database_name: clusterId,
         query: sql
       })
     });
